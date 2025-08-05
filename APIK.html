@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Penilaian Kokurikuler - SDN 5 Ampenan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .tab-active { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-3 shadow-lg">
+        <div class="flex flex-col md:flex-row items-center justify-between bg-white rounded-lg shadow-md p-4">
+            <div class="flex items-center mb-4 md:mb-0">
+                <img src="https://iili.io/FVMdWvI.md.png" alt="Logo SDN 5 AMPENAN" class="h-16 mr-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-blue-600">AI PIKO</h1>
+                    <h1 class="text-2xl font-bold text-gray-800">(Aplikasi Penilaian Kokurikuler)</h1>
+                    <h2 class="text-xl text-amber-600">SDN 5 AMPENAN</h2>
+                    <p class="text-sm text-gray-600">Tahun Ajaran 2025/2026</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-6">
+            <div class="flex space-x-1 overflow-x-auto">
+                <button onclick="showTab('rubrik')" id="tab-rubrik" class="tab-active text-white px-6 py-4 rounded-t-lg font-medium whitespace-nowrap">
+                    📋 Entri Rubrik
+                </button>
+                <button onclick="showTab('penilaian')" id="tab-penilaian" class="bg-gray-100 text-gray-700 px-6 py-4 rounded-t-lg font-medium whitespace-nowrap hover:bg-gray-200">
+                    👥 Penilaian Siswa
+                </button>
+                <button onclick="showTab('rekap')" id="tab-rekap" class="bg-gray-100 text-gray-700 px-6 py-4 rounded-t-lg font-medium whitespace-nowrap hover:bg-gray-200">
+                    📊 Rekap Data
+                </button>
+                <button onclick="showTab('diagram')" id="tab-diagram" class="bg-gray-100 text-gray-700 px-6 py-4 rounded-t-lg font-medium whitespace-nowrap hover:bg-gray-200">
+                    📈 Diagram Pencapaian
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Tab 1: Entri Rubrik -->
+        <div id="content-rubrik" class="tab-content">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Pengaturan Rubrik Penilaian</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Tahun Pelajaran:</label>
+                        <select id="yearSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="2025/2026">2025/2026</option>
+                            <option value="2026/2027">2026/2027</option>
+                            <option value="2027/2028">2027/2028</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Kelas:</label>
+                        <select id="gradeSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="updateProfilForGrade()">
+                            <option value="1">Kelas 1</option>
+                            <option value="2">Kelas 2</option>
+                            <option value="3">Kelas 3</option>
+                            <option value="4">Kelas 4</option>
+                            <option value="5">Kelas 5</option>
+                            <option value="6">Kelas 6</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-6 p-6 bg-gray-50 rounded-lg">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Data Kepala Sekolah dan Guru Kelas</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-3">👨‍💼 Kepala Sekolah</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Nama Lengkap:</label>
+                                    <input type="text" id="namaKepsek" placeholder="Masukkan nama kepala sekolah" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">NIP:</label>
+                                    <input type="text" id="nipKepsek" placeholder="Masukkan NIP kepala sekolah" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-3">👩‍🏫 Guru Kelas</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Nama Lengkap:</label>
+                                    <input type="text" id="namaGuru" placeholder="Masukkan nama guru kelas" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">NIP:</label>
+                                    <input type="text" id="nipGuru" placeholder="Masukkan NIP guru kelas" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Pilih Profil Lulusan (minimal 1):</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="profilContainer">
+                        <!-- Profil lulusan akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+
+                <div id="subRubrikContainer" class="mt-8">
+                    <!-- Sub rubrik akan muncul di sini -->
+                </div>
+
+                <button onclick="saveRubrik()" class="mt-6 bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-medium transition-colors">
+                    💾 Simpan Rubrik
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Penilaian Siswa -->
+        <div id="content-penilaian" class="tab-content hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Penilaian Siswa</h2>
+                    <div class="flex space-x-3">
+                        <button onclick="addStudent()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
+                            ➕ Tambah Siswa
+                        </button>
+                        <button onclick="showImportModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
+                            📥 Import Data
+                        </button>
+                        <button onclick="downloadTemplate()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium">
+                            📋 Template Excel
+                        </button>
+                        <input type="date" id="tanggalPenilaian" class="p-2 border border-gray-300 rounded-lg">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300" id="penilaianTable">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">No</th>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">Nama Siswa</th>
+                                <!-- Kolom profil akan diisi dinamis -->
+                                <th class="border border-gray-300 p-3 text-center font-semibold">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="penilaianTableBody">
+                            <!-- Data siswa akan diisi di sini -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <button onclick="savePenilaian()" class="mt-6 bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-medium">
+                    💾 Simpan Penilaian
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 3: Rekap Data -->
+        <div id="content-rekap" class="tab-content hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Rekap Penilaian</h2>
+                
+                <!-- Data Kepala Sekolah dan Guru Kelas -->
+                <div class="mb-6 p-6 bg-blue-50 rounded-lg border border-blue-200">
+                    <h3 class="text-lg font-semibold text-blue-800 mb-4">📋 Data Kepala Sekolah dan Guru Kelas</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-4 rounded-lg border border-blue-100">
+                            <h4 class="font-medium text-gray-700 mb-3 flex items-center">
+                                👨‍💼 Kepala Sekolah
+                                <button onclick="toggleEditStaff('kepsek')" id="editBtnKepsek" class="ml-2 text-blue-600 hover:text-blue-800 text-sm">✏️ Edit</button>
+                            </h4>
+                            <div id="displayKepsek" class="space-y-2">
+                                <div class="text-sm text-gray-600">Nama: <span id="displayNamaKepsek" class="font-medium text-gray-800">-</span></div>
+                                <div class="text-sm text-gray-600">NIP: <span id="displayNipKepsek" class="font-medium text-gray-800">-</span></div>
+                            </div>
+                            <div id="editKepsek" class="space-y-3 hidden">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Nama Lengkap:</label>
+                                    <input type="text" id="editNamaKepsek" placeholder="Masukkan nama kepala sekolah" 
+                                           class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">NIP:</label>
+                                    <input type="text" id="editNipKepsek" placeholder="Masukkan NIP kepala sekolah" 
+                                           class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="saveStaffEdit('kepsek')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">💾 Simpan</button>
+                                    <button onclick="cancelStaffEdit('kepsek')" class="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm">❌ Batal</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg border border-blue-100">
+                            <h4 class="font-medium text-gray-700 mb-3 flex items-center">
+                                👩‍🏫 Guru Kelas
+                                <button onclick="toggleEditStaff('guru')" id="editBtnGuru" class="ml-2 text-blue-600 hover:text-blue-800 text-sm">✏️ Edit</button>
+                            </h4>
+                            <div id="displayGuru" class="space-y-2">
+                                <div class="text-sm text-gray-600">Nama: <span id="displayNamaGuru" class="font-medium text-gray-800">-</span></div>
+                                <div class="text-sm text-gray-600">NIP: <span id="displayNipGuru" class="font-medium text-gray-800">-</span></div>
+                            </div>
+                            <div id="editGuru" class="space-y-3 hidden">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Nama Lengkap:</label>
+                                    <input type="text" id="editNamaGuru" placeholder="Masukkan nama guru kelas" 
+                                           class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">NIP:</label>
+                                    <input type="text" id="editNipGuru" placeholder="Masukkan NIP guru kelas" 
+                                           class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="saveStaffEdit('guru')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">💾 Simpan</button>
+                                    <button onclick="cancelStaffEdit('guru')" class="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm">❌ Batal</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Tanggal:</label>
+                        <input type="date" id="rekapTanggal" class="p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Rekap:</label>
+                        <select id="jenisRekap" class="p-3 border border-gray-300 rounded-lg">
+                            <option value="harian">Rekap Harian</option>
+                            <option value="semester">Rekap Semester</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end space-x-2">
+                        <button onclick="loadRekap()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium">
+                            🔍 Tampilkan
+                        </button>
+                        <button onclick="printData()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium">
+                            🖨️ Print Data
+                        </button>
+                        <button onclick="exportExcel()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium">
+                            📊 Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="rekapContent" class="mt-6">
+                    <p class="text-gray-500 text-center py-8">Pilih tanggal dan klik "Tampilkan" untuk melihat rekap penilaian</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Diagram Pencapaian -->
+        <div id="content-diagram" class="tab-content hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Diagram Pencapaian Siswa</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Rata-rata Pencapaian per Profil</h3>
+                        <canvas id="chartProfil" width="400" height="300"></canvas>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Distribusi Nilai Siswa</h3>
+                        <canvas id="chartDistribusi" width="400" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold mb-4">Tren Pencapaian Bulanan</h3>
+                    <canvas id="chartTren" width="800" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Data Modal -->
+    <div id="importModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Import Data Siswa</h3>
+                <button onclick="closeImportModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Upload Section -->
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-4">📁 Upload File Excel</h4>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <input type="file" id="fileInput" accept=".xlsx,.xls" class="hidden" onchange="handleFileUpload(event)">
+                        <button onclick="document.getElementById('fileInput').click()" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium mb-4">
+                            📂 Pilih File Excel
+                        </button>
+                        <p class="text-gray-600 text-sm">Format yang didukung: .xlsx, .xls</p>
+                        <p class="text-gray-500 text-xs mt-2">File harus berisi kolom "Nama" atau "Nama Siswa"</p>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <h4 class="font-semibold text-gray-700 mb-3">✍️ Input Manual</h4>
+                        <textarea id="manualInput" rows="8" 
+                                  placeholder="Masukkan nama siswa, satu nama per baris:&#10;&#10;Ahmad Rizki&#10;Siti Nurhaliza&#10;Budi Santoso&#10;Dewi Sartika&#10;..."
+                                  class="w-full p-3 border border-gray-300 rounded-lg resize-none"></textarea>
+                        <button onclick="importManualData()" 
+                                class="mt-3 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
+                            📥 Import Data Manual
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Template & Preview Section -->
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-4">📋 Contoh Format Data</h4>
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <h5 class="font-medium text-gray-700 mb-2">Format Excel yang Benar:</h5>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm border-collapse border border-gray-300">
+                                <thead class="bg-blue-50">
+                                    <tr>
+                                        <th class="border border-gray-300 p-2 text-left">No</th>
+                                        <th class="border border-gray-300 p-2 text-left">Nama Siswa</th>
+                                        <th class="border border-gray-300 p-2 text-left">NISN (Opsional)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">1</td>
+                                        <td class="border border-gray-300 p-2">Ahmad Rizki Pratama</td>
+                                        <td class="border border-gray-300 p-2">1234567890</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">2</td>
+                                        <td class="border border-gray-300 p-2">Siti Nurhaliza</td>
+                                        <td class="border border-gray-300 p-2">1234567891</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">3</td>
+                                        <td class="border border-gray-300 p-2">Budi Santoso</td>
+                                        <td class="border border-gray-300 p-2">1234567892</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">4</td>
+                                        <td class="border border-gray-300 p-2">Dewi Sartika</td>
+                                        <td class="border border-gray-300 p-2">1234567893</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                        <h5 class="font-medium text-yellow-800 mb-2">📝 Catatan Penting:</h5>
+                        <ul class="text-sm text-yellow-700 space-y-1">
+                            <li>• Kolom "Nama Siswa" atau "Nama" wajib ada</li>
+                            <li>• Baris pertama harus berisi header/judul kolom</li>
+                            <li>• Nama siswa tidak boleh kosong</li>
+                            <li>• Data akan ditambahkan ke daftar siswa yang sudah ada</li>
+                            <li>• Nama yang sama akan diabaikan (tidak duplikat)</li>
+                        </ul>
+                    </div>
+                    
+                    <div id="previewSection" class="hidden">
+                        <h5 class="font-medium text-gray-700 mb-2">👀 Preview Data:</h5>
+                        <div class="bg-white border border-gray-300 rounded-lg p-3 max-h-40 overflow-y-auto">
+                            <div id="previewContent"></div>
+                        </div>
+                        <div class="mt-3 flex space-x-3">
+                            <button onclick="confirmImport()" 
+                                    class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
+                                ✅ Konfirmasi Import
+                            </button>
+                            <button onclick="cancelImport()" 
+                                    class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium">
+                                ❌ Batal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data global
+        let selectedProfil = [];
+        let students = [];
+        let assessmentData = {};
+        let rubrikData = {};
+        let staffData = {
+            namaKepsek: '',
+            nipKepsek: '',
+            namaGuru: '',
+            nipGuru: ''
+        };
+        let pendingImportData = [];
+        let currentGrade = 1;
+        let profilLulusan = [];
+
+        // Profil lulusan dengan sub rubrik berdasarkan tingkat kelas
+        const profilLulusanByGrade = {
+            1: { // Kelas 1
+                keimanan: [
+                    'Berdoa sebelum dan sesudah belajar',
+                    'Berperilaku jujur saat bermain',
+                    'Mengucapkan salam kepada guru',
+                    'Menjaga kebersihan diri'
+                ],
+                kewargaan: [
+                    'Menyanyikan lagu Indonesia Raya',
+                    'Mengikuti upacara dengan tenang',
+                    'Mematuhi aturan kelas',
+                    'Menghormati guru'
+                ],
+                penalaran: [
+                    'Bertanya tentang hal yang tidak tahu',
+                    'Mengamati benda di sekitar',
+                    'Menceritakan apa yang dilihat'
+                ],
+                kreativitas: [
+                    'Menggambar dengan bebas',
+                    'Bermain dengan imajinatif',
+                    'Membuat bentuk dari plastisin'
+                ],
+                kolaborasi: [
+                    'Bermain bersama teman',
+                    'Berbagi mainan',
+                    'Mendengarkan teman bercerita'
+                ],
+                kemandirian: [
+                    'Merapikan alat tulis sendiri',
+                    'Pergi ke toilet sendiri',
+                    'Makan bekal sendiri'
+                ],
+                kesehatan: [
+                    'Mencuci tangan sebelum makan',
+                    'Membuang sampah pada tempatnya',
+                    'Bermain di luar kelas'
+                ],
+                komunikasi: [
+                    'Berbicara dengan jelas',
+                    'Menggunakan kata "tolong"',
+                    'Menyapa guru dan teman'
+                ]
+            },
+            2: { // Kelas 2
+                keimanan: [
+                    'Berdoa sebelum dan sesudah belajar',
+                    'Berperilaku jujur dalam keseharian',
+                    'Mengucapkan salam dan terima kasih',
+                    'Menjaga kebersihan sebagai ibadah',
+                    'Menghormati perbedaan'
+                ],
+                kewargaan: [
+                    'Menyanyikan lagu Indonesia Raya dengan khidmat',
+                    'Mengikuti upacara bendera dengan tertib',
+                    'Mematuhi tata tertib sekolah',
+                    'Menghormati guru dan teman'
+                ],
+                penalaran: [
+                    'Bertanya tentang hal yang belum dipahami',
+                    'Mengamati dan menceritakan hasil pengamatan',
+                    'Membandingkan benda-benda sederhana',
+                    'Memberikan pendapat sederhana'
+                ],
+                kreativitas: [
+                    'Membuat karya seni sederhana',
+                    'Menciptakan cerita pendek',
+                    'Menghias tugas dengan menarik',
+                    'Bermain peran dengan teman'
+                ],
+                kolaborasi: [
+                    'Bekerja sama dalam kelompok kecil',
+                    'Berbagi alat tulis dengan teman',
+                    'Mendengarkan pendapat teman',
+                    'Membantu teman yang kesulitan'
+                ],
+                kemandirian: [
+                    'Mengerjakan tugas sederhana sendiri',
+                    'Merapikan tas dan meja',
+                    'Datang ke sekolah tepat waktu',
+                    'Bertanggung jawab atas barang pribadi'
+                ],
+                kesehatan: [
+                    'Mencuci tangan sebelum makan',
+                    'Menggosok gigi setelah makan',
+                    'Berolahraga ringan',
+                    'Membuang sampah pada tempatnya'
+                ],
+                komunikasi: [
+                    'Berbicara dengan suara yang jelas',
+                    'Menggunakan kata sopan',
+                    'Menyampaikan pendapat sederhana',
+                    'Mendengarkan ketika orang lain berbicara'
+                ]
+            },
+            3: { // Kelas 3
+                keimanan: [
+                    'Berdoa sebelum dan sesudah belajar',
+                    'Berperilaku jujur dalam keseharian',
+                    'Menghormati teman yang berbeda agama',
+                    'Mengucapkan salam dan terima kasih',
+                    'Menjaga kebersihan sebagai bagian ibadah'
+                ],
+                kewargaan: [
+                    'Menyanyikan lagu Indonesia Raya dengan khidmat',
+                    'Mengikuti upacara bendera dengan tertib',
+                    'Mematuhi tata tertib sekolah',
+                    'Menghormati guru dan orang tua',
+                    'Menjaga kebersihan lingkungan sekolah'
+                ],
+                penalaran: [
+                    'Bertanya tentang hal-hal yang belum dipahami',
+                    'Mencari tahu jawaban dari buku',
+                    'Membandingkan informasi sederhana',
+                    'Menyimpulkan hasil pengamatan',
+                    'Memberikan alasan atas pendapatnya'
+                ],
+                kreativitas: [
+                    'Membuat karya seni dari bahan sederhana',
+                    'Menciptakan permainan baru dengan teman',
+                    'Menghias tugas dengan menarik',
+                    'Bercerita dengan imajinasi',
+                    'Menyelesaikan masalah dengan cara berbeda'
+                ],
+                kolaborasi: [
+                    'Bekerja sama dalam kelompok belajar',
+                    'Berbagi alat tulis dengan teman',
+                    'Mendengarkan pendapat teman',
+                    'Membantu teman yang kesulitan',
+                    'Bergiliran dalam permainan'
+                ],
+                kemandirian: [
+                    'Mengerjakan tugas tanpa bantuan',
+                    'Merapikan tas dan tempat duduk',
+                    'Datang ke sekolah tepat waktu',
+                    'Mengambil keputusan sederhana',
+                    'Bertanggung jawab atas barang pribadi'
+                ],
+                kesehatan: [
+                    'Mencuci tangan sebelum makan',
+                    'Menggosok gigi setelah makan',
+                    'Berolahraga dan bermain aktif',
+                    'Membuang sampah pada tempatnya',
+                    'Memilih jajanan yang bersih'
+                ],
+                komunikasi: [
+                    'Berbicara dengan suara yang jelas',
+                    'Menggunakan kata "tolong" dan "maaf"',
+                    'Menyampaikan pendapat dengan sopan',
+                    'Mendengarkan ketika orang lain berbicara',
+                    'Menceritakan pengalaman dengan runtut'
+                ]
+            },
+            4: { // Kelas 4
+                keimanan: [
+                    'Melaksanakan ibadah sesuai agama dengan konsisten',
+                    'Berperilaku jujur dan amanah',
+                    'Menghormati dan memahami perbedaan agama',
+                    'Menggunakan bahasa yang santun',
+                    'Menjaga kebersihan sebagai bagian ibadah',
+                    'Bersyukur atas nikmat yang diberikan'
+                ],
+                kewargaan: [
+                    'Menyanyikan lagu kebangsaan dengan penghayatan',
+                    'Mengikuti upacara dengan khidmat',
+                    'Mematuhi dan memahami tata tertib sekolah',
+                    'Menghormati guru, orang tua, dan sesama',
+                    'Menjaga dan merawat fasilitas sekolah',
+                    'Berpartisipasi dalam kegiatan sekolah'
+                ],
+                penalaran: [
+                    'Mengajukan pertanyaan yang relevan dan kritis',
+                    'Mencari informasi dari berbagai sumber',
+                    'Membandingkan dan menganalisis informasi',
+                    'Menyimpulkan hasil pengamatan dengan logis',
+                    'Memberikan alasan yang kuat atas pendapat',
+                    'Memecahkan masalah dengan sistematis'
+                ],
+                kreativitas: [
+                    'Membuat karya seni yang orisinal',
+                    'Menciptakan ide-ide baru dalam bermain',
+                    'Menghias dan mempercantik tugas',
+                    'Bercerita dengan imajinasi yang kaya',
+                    'Menyelesaikan masalah dengan cara unik',
+                    'Mengembangkan hobi dan bakat'
+                ],
+                kolaborasi: [
+                    'Bekerja sama efektif dalam tim',
+                    'Berbagi sumber daya dengan adil',
+                    'Menghargai dan mempertimbangkan pendapat orang lain',
+                    'Membantu teman yang membutuhkan',
+                    'Berkompromi dalam pengambilan keputusan',
+                    'Berkontribusi aktif dalam diskusi'
+                ],
+                kemandirian: [
+                    'Mengerjakan tugas dengan mandiri',
+                    'Mengatur dan menjaga barang pribadi',
+                    'Mengelola waktu dengan baik',
+                    'Mengambil keputusan yang tepat',
+                    'Bertanggung jawab atas tindakan sendiri',
+                    'Berinisiatif dalam belajar'
+                ],
+                kesehatan: [
+                    'Menjaga kebersihan diri secara rutin',
+                    'Melakukan aktivitas fisik secara teratur',
+                    'Memilih makanan bergizi',
+                    'Menjaga kebersihan lingkungan',
+                    'Menerapkan pola hidup sehat',
+                    'Menghindari kebiasaan yang merugikan kesehatan'
+                ],
+                komunikasi: [
+                    'Berbicara dengan artikulasi yang jelas',
+                    'Menggunakan bahasa yang sopan dan santun',
+                    'Menyampaikan ide dengan terstruktur',
+                    'Mendengarkan dengan penuh perhatian',
+                    'Menceritakan pengalaman dengan detail',
+                    'Berkomunikasi dengan berbagai kalangan'
+                ]
+            },
+            5: { // Kelas 5
+                keimanan: [
+                    'Melaksanakan ibadah dengan kesadaran tinggi',
+                    'Menunjukkan akhlak mulia dalam kehidupan',
+                    'Menghormati dan belajar dari perbedaan agama',
+                    'Menggunakan bahasa yang mencerminkan nilai agama',
+                    'Menjadikan kebersihan sebagai bagian dari iman',
+                    'Bersyukur dan berbagi dengan sesama',
+                    'Menjadi teladan bagi adik kelas'
+                ],
+                kewargaan: [
+                    'Menghayati makna lagu kebangsaan',
+                    'Memimpin upacara dengan baik',
+                    'Memahami dan menerapkan nilai-nilai Pancasila',
+                    'Menghormati dan melayani masyarakat',
+                    'Merawat dan melestarikan lingkungan',
+                    'Berpartisipasi aktif dalam kegiatan sosial',
+                    'Bangga menjadi warga negara Indonesia'
+                ],
+                penalaran: [
+                    'Mengajukan pertanyaan penelitian sederhana',
+                    'Mengumpulkan data dari berbagai sumber terpercaya',
+                    'Menganalisis dan membandingkan informasi kompleks',
+                    'Menyimpulkan dengan bukti yang kuat',
+                    'Berargumentasi dengan logika yang jelas',
+                    'Memecahkan masalah dengan pendekatan ilmiah',
+                    'Mengevaluasi kebenaran informasi'
+                ],
+                kreativitas: [
+                    'Menciptakan karya seni yang bermakna',
+                    'Mengembangkan inovasi dalam pembelajaran',
+                    'Mendesain proyek dengan estetika tinggi',
+                    'Menulis cerita dengan plot yang menarik',
+                    'Menemukan solusi kreatif untuk masalah kompleks',
+                    'Mengembangkan bakat dan minat secara mandiri',
+                    'Menginspirasi orang lain melalui karya'
+                ],
+                kolaborasi: [
+                    'Memimpin tim dengan efektif',
+                    'Mengelola konflik dengan bijaksana',
+                    'Memfasilitasi diskusi yang produktif',
+                    'Mendukung anggota tim yang lemah',
+                    'Mencapai konsensus dalam keputusan',
+                    'Berkontribusi sesuai dengan kemampuan',
+                    'Membangun jaringan kerja sama yang luas'
+                ],
+                kemandirian: [
+                    'Merencanakan dan melaksanakan proyek mandiri',
+                    'Mengelola sumber daya dengan efisien',
+                    'Mengatur jadwal dan prioritas dengan baik',
+                    'Mengambil keputusan yang bertanggung jawab',
+                    'Mengevaluasi dan memperbaiki kinerja sendiri',
+                    'Berinisiatif dalam mengembangkan diri',
+                    'Mandiri dalam mengatasi tantangan'
+                ],
+                kesehatan: [
+                    'Menerapkan gaya hidup sehat secara konsisten',
+                    'Melakukan olahraga dengan teknik yang benar',
+                    'Memahami dan memilih nutrisi yang tepat',
+                    'Menjaga kesehatan mental dan emosional',
+                    'Menerapkan prinsip kesehatan lingkungan',
+                    'Menghindari perilaku berisiko',
+                    'Menjadi promotor kesehatan bagi orang lain'
+                ],
+                komunikasi: [
+                    'Berbicara di depan umum dengan percaya diri',
+                    'Menggunakan bahasa formal dan informal sesuai konteks',
+                    'Menyampaikan presentasi yang menarik',
+                    'Mendengarkan aktif dan memberikan umpan balik',
+                    'Menulis dengan struktur yang baik',
+                    'Berkomunikasi lintas budaya dengan sensitif',
+                    'Menggunakan teknologi komunikasi dengan bijak'
+                ]
+            },
+            6: { // Kelas 6
+                keimanan: [
+                    'Menjadi teladan dalam melaksanakan ibadah',
+                    'Menunjukkan integritas dan kejujuran tinggi',
+                    'Memimpin dialog antar agama dengan bijak',
+                    'Menggunakan komunikasi yang mencerminkan nilai spiritual',
+                    'Menjadikan kebersihan sebagai cerminan iman',
+                    'Berbagi dan peduli kepada yang membutuhkan',
+                    'Menginspirasi orang lain untuk berbuat baik',
+                    'Memahami makna hidup yang lebih dalam'
+                ],
+                kewargaan: [
+                    'Memahami dan menghayati sejarah bangsa',
+                    'Memimpin upacara dengan penuh penghayatan',
+                    'Menerapkan nilai Pancasila dalam kehidupan',
+                    'Melayani masyarakat dengan tulus',
+                    'Menjadi agen perubahan positif di lingkungan',
+                    'Berpartisipasi dalam kegiatan kemasyarakatan',
+                    'Memiliki visi untuk kemajuan bangsa',
+                    'Menjaga dan melestarikan budaya Indonesia'
+                ],
+                penalaran: [
+                    'Melakukan penelitian sederhana dengan metodologi',
+                    'Menganalisis data dan informasi secara kritis',
+                    'Membandingkan berbagai perspektif dengan objektif',
+                    'Menyimpulkan dengan dukungan evidensi yang kuat',
+                    'Berargumentasi dengan logika dan etika',
+                    'Memecahkan masalah kompleks dengan sistematis',
+                    'Mengevaluasi kebenaran dengan skeptis yang sehat',
+                    'Mengembangkan teori atau hipotesis sederhana'
+                ],
+                kreativitas: [
+                    'Menciptakan karya seni yang menginspirasi',
+                    'Mengembangkan inovasi yang bermanfaat',
+                    'Mendesain solusi kreatif untuk masalah sosial',
+                    'Menulis karya sastra yang bermakna',
+                    'Menemukan pendekatan baru dalam pembelajaran',
+                    'Mengembangkan bakat menjadi prestasi',
+                    'Menginspirasi kreativitas orang lain',
+                    'Mengintegrasikan seni dengan teknologi'
+                ],
+                kolaborasi: [
+                    'Memimpin proyek tim dengan visi yang jelas',
+                    'Mengelola diversitas dalam tim',
+                    'Memfasilitasi kolaborasi lintas kelompok',
+                    'Membangun konsensus dalam situasi sulit',
+                    'Mengembangkan kapasitas anggota tim',
+                    'Menciptakan sinergi yang produktif',
+                    'Membangun jaringan kolaborasi yang luas',
+                    'Menjadi mediator dalam konflik'
+                ],
+                kemandirian: [
+                    'Merencanakan masa depan dengan realistis',
+                    'Mengelola proyek jangka panjang',
+                    'Mengatur keuangan pribadi dengan bijak',
+                    'Mengambil keputusan strategis',
+                    'Mengevaluasi dan mengembangkan diri secara berkelanjutan',
+                    'Berinisiatif dalam menciptakan peluang',
+                    'Mandiri dalam menghadapi tantangan besar',
+                    'Menjadi entrepreneur muda'
+                ],
+                kesehatan: [
+                    'Menjadi advocate untuk gaya hidup sehat',
+                    'Melakukan olahraga dengan program terstruktur',
+                    'Memahami dan menerapkan prinsip gizi seimbang',
+                    'Mengelola stres dan kesehatan mental',
+                    'Memimpin program kesehatan lingkungan',
+                    'Menghindari dan mencegah perilaku berisiko',
+                    'Menjadi educator kesehatan bagi orang lain',
+                    'Mengintegrasikan kesehatan dalam gaya hidup'
+                ],
+                komunikasi: [
+                    'Menjadi pembicara publik yang efektif',
+                    'Menguasai berbagai register bahasa',
+                    'Menyampaikan presentasi yang memukau',
+                    'Menjadi pendengar yang empatik dan responsif',
+                    'Menulis dengan gaya yang persuasif',
+                    'Berkomunikasi efektif dalam konteks global',
+                    'Menggunakan media digital dengan bijak',
+                    'Menjadi komunikator yang menginspirasi'
+                ]
+            }
+        };
+
+        // Fungsi untuk mendapatkan profil berdasarkan kelas
+        function getProfilLulusan(grade) {
+            const gradeData = profilLulusanByGrade[grade] || profilLulusanByGrade[3]; // Default ke kelas 3
+            return [
+                {
+                    id: 'keimanan',
+                    name: 'Keimanan dan Ketakwaan kepada Tuhan Yang Maha Esa',
+                    subRubrik: gradeData.keimanan
+                },
+                {
+                    id: 'kewargaan',
+                    name: 'Kewargaan',
+                    subRubrik: gradeData.kewargaan
+                },
+                {
+                    id: 'penalaran',
+                    name: 'Penalaran Kritis',
+                    subRubrik: gradeData.penalaran
+                },
+                {
+                    id: 'kreativitas',
+                    name: 'Kreativitas',
+                    subRubrik: gradeData.kreativitas
+                },
+                {
+                    id: 'kolaborasi',
+                    name: 'Kolaborasi',
+                    subRubrik: gradeData.kolaborasi
+                },
+                {
+                    id: 'kemandirian',
+                    name: 'Kemandirian',
+                    subRubrik: gradeData.kemandirian
+                },
+                {
+                    id: 'kesehatan',
+                    name: 'Kesehatan',
+                    subRubrik: gradeData.kesehatan
+                },
+                {
+                    id: 'komunikasi',
+                    name: 'Komunikasi',
+                    subRubrik: gradeData.komunikasi
+                }
+            ];
+        }
+
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setTodayDate();
+        });
+
+        function initializeApp() {
+            currentGrade = parseInt(document.getElementById('gradeSelect').value) || 1;
+            profilLulusan = getProfilLulusan(currentGrade);
+            renderProfilOptions();
+            loadSavedData();
+        }
+
+        function updateProfilForGrade() {
+            const newGrade = parseInt(document.getElementById('gradeSelect').value);
+            if (newGrade !== currentGrade) {
+                currentGrade = newGrade;
+                profilLulusan = getProfilLulusan(currentGrade);
+                
+                // Reset selected profil dan render ulang
+                selectedProfil = [];
+                document.querySelectorAll('#profilContainer input[type="checkbox"]').forEach(cb => {
+                    cb.checked = false;
+                });
+                
+                renderProfilOptions();
+                renderSubRubrik();
+                
+                // Update info kelas di header
+                updateGradeInfo();
+            }
+        }
+
+        function updateGradeInfo() {
+            const gradeText = `Kelas ${currentGrade}`;
+            // Update tampilan jika diperlukan
+            console.log(`Rubrik diperbarui untuk ${gradeText}`);
+        }
+
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tanggalPenilaian').value = today;
+            document.getElementById('rekapTanggal').value = today;
+        }
+
+        function renderProfilOptions() {
+            const container = document.getElementById('profilContainer');
+            container.innerHTML = '';
+            
+            profilLulusan.forEach(profil => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-lg border-2 border-transparent hover:border-blue-300 transition-colors';
+                div.innerHTML = `
+                    <label class="flex items-start space-x-3 cursor-pointer">
+                        <input type="checkbox" value="${profil.id}" onchange="toggleProfil('${profil.id}')" 
+                               class="mt-1 w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                        <div>
+                            <span class="font-medium text-gray-800">${profil.name}</span>
+                            <p class="text-sm text-gray-600 mt-1">${profil.subRubrik.length} sub rubrik penilaian</p>
+                        </div>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleProfil(profilId) {
+            const checkbox = document.querySelector(`input[value="${profilId}"]`);
+            if (checkbox.checked) {
+                if (!selectedProfil.includes(profilId)) {
+                    selectedProfil.push(profilId);
+                }
+            } else {
+                selectedProfil = selectedProfil.filter(id => id !== profilId);
+            }
+            renderSubRubrik();
+        }
+
+        function renderSubRubrik() {
+            const container = document.getElementById('subRubrikContainer');
+            container.innerHTML = '';
+
+            if (selectedProfil.length === 0) return;
+
+            const div = document.createElement('div');
+            div.innerHTML = '<h3 class="text-lg font-semibold text-gray-800 mb-4">Edit Sub Rubrik Penilaian:</h3>';
+            
+            selectedProfil.forEach(profilId => {
+                const profil = profilLulusan.find(p => p.id === profilId);
+                const subDiv = document.createElement('div');
+                subDiv.className = 'mb-8 p-6 bg-blue-50 rounded-lg';
+                subDiv.innerHTML = `
+                    <h4 class="font-medium text-blue-800 mb-4">${profil.name}</h4>
+                    <div id="subRubrik-${profilId}">
+                        ${profil.subRubrik.map((sub, index) => `
+                            <div class="mb-6 p-4 bg-white rounded-lg border border-blue-200">
+                                <div class="flex items-center space-x-2 mb-4">
+                                    <input type="text" value="${sub}" 
+                                           class="flex-1 p-2 border border-gray-300 rounded-lg font-medium"
+                                           onchange="updateSubRubrik('${profilId}', ${index}, this.value)">
+                                    <button onclick="removeSubRubrik('${profilId}', ${index})" 
+                                            class="text-red-600 hover:text-red-800 px-2 py-1">❌</button>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-green-700 mb-1">Sangat Baik (4)</label>
+                                        <textarea class="w-full p-2 text-xs border border-gray-300 rounded-lg h-20 resize-none"
+                                                  placeholder="Kriteria sangat baik..."
+                                                  onchange="updateKriteria('${profilId}', ${index}, 'sangatBaik', this.value)">${profil.kriteria?.[index]?.sangatBaik || ''}</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-blue-700 mb-1">Baik (3)</label>
+                                        <textarea class="w-full p-2 text-xs border border-gray-300 rounded-lg h-20 resize-none"
+                                                  placeholder="Kriteria baik..."
+                                                  onchange="updateKriteria('${profilId}', ${index}, 'baik', this.value)">${profil.kriteria?.[index]?.baik || ''}</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-yellow-700 mb-1">Cukup (2)</label>
+                                        <textarea class="w-full p-2 text-xs border border-gray-300 rounded-lg h-20 resize-none"
+                                                  placeholder="Kriteria cukup..."
+                                                  onchange="updateKriteria('${profilId}', ${index}, 'cukup', this.value)">${profil.kriteria?.[index]?.cukup || ''}</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-red-700 mb-1">Kurang (1)</label>
+                                        <textarea class="w-full p-2 text-xs border border-gray-300 rounded-lg h-20 resize-none"
+                                                  placeholder="Kriteria kurang..."
+                                                  onchange="updateKriteria('${profilId}', ${index}, 'kurang', this.value)">${profil.kriteria?.[index]?.kurang || ''}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button onclick="addSubRubrik('${profilId}')" 
+                            class="mt-2 text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        ➕ Tambah Sub Rubrik
+                    </button>
+                `;
+                div.appendChild(subDiv);
+            });
+            
+            container.appendChild(div);
+        }
+
+        function updateSubRubrik(profilId, index, value) {
+            const profil = profilLulusan.find(p => p.id === profilId);
+            profil.subRubrik[index] = value;
+        }
+
+        function updateKriteria(profilId, index, level, value) {
+            const profil = profilLulusan.find(p => p.id === profilId);
+            if (!profil.kriteria) {
+                profil.kriteria = [];
+            }
+            if (!profil.kriteria[index]) {
+                profil.kriteria[index] = {};
+            }
+            profil.kriteria[index][level] = value;
+        }
+
+        function addSubRubrik(profilId) {
+            const profil = profilLulusan.find(p => p.id === profilId);
+            profil.subRubrik.push('Sub rubrik baru');
+            if (!profil.kriteria) {
+                profil.kriteria = [];
+            }
+            profil.kriteria.push({
+                sangatBaik: '',
+                baik: '',
+                cukup: '',
+                kurang: ''
+            });
+            renderSubRubrik();
+        }
+
+        function removeSubRubrik(profilId, index) {
+            const profil = profilLulusan.find(p => p.id === profilId);
+            profil.subRubrik.splice(index, 1);
+            if (profil.kriteria) {
+                profil.kriteria.splice(index, 1);
+            }
+            renderSubRubrik();
+        }
+
+        function saveRubrik() {
+            if (selectedProfil.length === 0) {
+                alert('Pilih minimal satu profil lulusan!');
+                return;
+            }
+
+            // Save staff data
+            staffData = {
+                namaKepsek: document.getElementById('namaKepsek').value,
+                nipKepsek: document.getElementById('nipKepsek').value,
+                namaGuru: document.getElementById('namaGuru').value,
+                nipGuru: document.getElementById('nipGuru').value
+            };
+
+            rubrikData = {
+                selectedProfil: [...selectedProfil],
+                tahunPelajaran: document.getElementById('yearSelect').value,
+                kelas: currentGrade,
+                profilData: profilLulusan.filter(p => selectedProfil.includes(p.id)),
+                timestamp: new Date().toISOString()
+            };
+
+            localStorage.setItem('rubrikData', JSON.stringify(rubrikData));
+            localStorage.setItem('staffData', JSON.stringify(staffData));
+            alert(`Rubrik Kelas ${currentGrade} dan data kepala sekolah/guru berhasil disimpan!`);
+            renderPenilaianTable();
+        }
+
+        function renderPenilaianTable() {
+            const table = document.getElementById('penilaianTable');
+            const tbody = document.getElementById('penilaianTableBody');
+            
+            // Clear existing content
+            const thead = table.querySelector('thead tr');
+            thead.innerHTML = `
+                <th class="border border-gray-300 p-3 text-left font-semibold">No</th>
+                <th class="border border-gray-300 p-3 text-left font-semibold">Nama Siswa</th>
+            `;
+
+            // Add columns for selected profil
+            selectedProfil.forEach(profilId => {
+                const profil = profilLulusan.find(p => p.id === profilId);
+                profil.subRubrik.forEach(sub => {
+                    const th = document.createElement('th');
+                    th.className = 'border border-gray-300 p-3 text-center font-semibold min-w-32';
+                    th.innerHTML = `<div class="text-xs">${profil.name}</div><div class="font-normal text-xs mt-1">${sub}</div>`;
+                    thead.appendChild(th);
+                });
+            });
+
+            thead.innerHTML += '<th class="border border-gray-300 p-3 text-center font-semibold">Aksi</th>';
+
+            renderStudentRows();
+        }
+
+        function renderStudentRows() {
+            const tbody = document.getElementById('penilaianTableBody');
+            tbody.innerHTML = '';
+
+            students.forEach((student, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                
+                let rowHTML = `
+                    <td class="border border-gray-300 p-3">${index + 1}</td>
+                    <td class="border border-gray-300 p-3">
+                        <input type="text" value="${student.name}" 
+                               onchange="updateStudentName(${index}, this.value)"
+                               class="w-full p-1 border border-gray-200 rounded">
+                    </td>
+                `;
+
+                selectedProfil.forEach(profilId => {
+                    const profil = profilLulusan.find(p => p.id === profilId);
+                    profil.subRubrik.forEach((sub, subIndex) => {
+                        const key = `${profilId}_${subIndex}`;
+                        const currentValue = student.scores[key] || '';
+                        rowHTML += `
+                            <td class="border border-gray-300 p-2">
+                                <select onchange="updateScore(${index}, '${key}', this.value)"
+                                        class="w-full p-1 text-xs border border-gray-200 rounded">
+                                    <option value="">-</option>
+                                    <option value="Sangat Baik" ${currentValue === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
+                                    <option value="Baik" ${currentValue === 'Baik' ? 'selected' : ''}>Baik</option>
+                                    <option value="Cukup" ${currentValue === 'Cukup' ? 'selected' : ''}>Cukup</option>
+                                    <option value="Kurang" ${currentValue === 'Kurang' ? 'selected' : ''}>Kurang</option>
+                                </select>
+                            </td>
+                        `;
+                    });
+                });
+
+                rowHTML += `
+                    <td class="border border-gray-300 p-3 text-center">
+                        <button onclick="removeStudent(${index})" 
+                                class="text-red-600 hover:text-red-800 px-2 py-1 rounded">
+                            🗑️
+                        </button>
+                    </td>
+                `;
+
+                tr.innerHTML = rowHTML;
+                tbody.appendChild(tr);
+            });
+        }
+
+
+
+        function updateScore(studentIndex, key, value) {
+            students[studentIndex].scores[key] = value;
+        }
+
+        function savePenilaian() {
+            const tanggal = document.getElementById('tanggalPenilaian').value;
+            if (!tanggal) {
+                alert('Pilih tanggal penilaian!');
+                return;
+            }
+
+            if (!assessmentData[tanggal]) {
+                assessmentData[tanggal] = {};
+            }
+
+            assessmentData[tanggal] = {
+                students: JSON.parse(JSON.stringify(students)),
+                selectedProfil: [...selectedProfil],
+                timestamp: new Date().toISOString()
+            };
+
+            localStorage.setItem('assessmentData', JSON.stringify(assessmentData));
+            localStorage.setItem('students', JSON.stringify(students));
+            alert('Penilaian berhasil disimpan!');
+        }
+
+        function addStudent() {
+            const newStudent = {
+                name: `Siswa ${students.length + 1}`,
+                scores: {}
+            };
+            students.push(newStudent);
+            localStorage.setItem('students', JSON.stringify(students)); // Auto save
+            renderStudentRows();
+        }
+
+        function removeStudent(index) {
+            if (confirm('Hapus siswa ini?')) {
+                students.splice(index, 1);
+                localStorage.setItem('students', JSON.stringify(students)); // Auto save
+                renderStudentRows();
+            }
+        }
+
+        function updateStudentName(index, name) {
+            students[index].name = name;
+            localStorage.setItem('students', JSON.stringify(students)); // Auto save
+        }
+
+        function loadRekap() {
+            const tanggal = document.getElementById('rekapTanggal').value;
+            const jenis = document.getElementById('jenisRekap').value;
+            const container = document.getElementById('rekapContent');
+
+            if (!tanggal) {
+                alert('Pilih tanggal!');
+                return;
+            }
+
+            if (jenis === 'harian') {
+                loadRekapHarian(tanggal, container);
+            } else {
+                loadRekapSemester(tanggal, container);
+            }
+        }
+
+        function loadRekapHarian(tanggal, container) {
+            const data = assessmentData[tanggal];
+            
+            if (!data) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Tidak ada data penilaian untuk tanggal ini</p>';
+                return;
+            }
+
+            let html = `
+                <div class="mb-4">
+                    <h3 class="text-lg font-semibold">Rekap Harian - ${tanggal}</h3>
+                    <p class="text-gray-600">Jumlah siswa: ${data.students.length}</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="border border-gray-300 p-3">No</th>
+                                <th class="border border-gray-300 p-3">Nama Siswa</th>
+            `;
+
+            data.selectedProfil.forEach(profilId => {
+                const profil = profilLulusan.find(p => p.id === profilId);
+                profil.subRubrik.forEach(sub => {
+                    html += `<th class="border border-gray-300 p-2 text-xs">${sub}</th>`;
+                });
+            });
+
+            html += '</tr></thead><tbody>';
+
+            data.students.forEach((student, index) => {
+                html += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="border border-gray-300 p-3">${index + 1}</td>
+                        <td class="border border-gray-300 p-3">${student.name}</td>
+                `;
+
+                data.selectedProfil.forEach(profilId => {
+                    const profil = profilLulusan.find(p => p.id === profilId);
+                    profil.subRubrik.forEach((sub, subIndex) => {
+                        const key = `${profilId}_${subIndex}`;
+                        const score = student.scores[key] || '-';
+                        const colorClass = getScoreColor(score);
+                        html += `<td class="border border-gray-300 p-2 text-xs text-center ${colorClass}">${score}</td>`;
+                    });
+                });
+
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        function loadRekapSemester(tanggal, container) {
+            // Simulasi rekap semester dengan analisis
+            const allData = Object.values(assessmentData);
+            if (allData.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Tidak ada data penilaian semester</p>';
+                return;
+            }
+
+            // Gabungkan semua data siswa
+            const semesterData = {};
+            Object.keys(assessmentData).forEach(date => {
+                const dayData = assessmentData[date];
+                dayData.students.forEach(student => {
+                    if (!semesterData[student.name]) {
+                        semesterData[student.name] = {
+                            scores: {},
+                            count: {}
+                        };
+                    }
+                    
+                    Object.keys(student.scores).forEach(key => {
+                        if (!semesterData[student.name].scores[key]) {
+                            semesterData[student.name].scores[key] = [];
+                        }
+                        if (student.scores[key]) {
+                            semesterData[student.name].scores[key].push(student.scores[key]);
+                        }
+                    });
+                });
+            });
+
+            let html = `
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold">Rekap Semester - ${tanggal}</h3>
+                    <p class="text-gray-600">Analisis pencapaian dan rekomendasi pengembangan dalam bentuk tabel</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">No</th>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">Nama Siswa</th>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">Aspek yang Sudah Baik</th>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">Skor Rata-rata</th>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">Aspek yang Perlu Dikembangkan</th>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">Skor Rata-rata</th>
+                                <th class="border border-gray-300 p-3 text-left font-semibold">Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            let studentIndex = 1;
+            Object.keys(semesterData).forEach(studentName => {
+                const studentData = semesterData[studentName];
+                
+                // Analisis aspek yang baik
+                let aspectsBaik = [];
+                let aspectsKurang = [];
+                
+                Object.keys(studentData.scores).forEach(key => {
+                    const scores = studentData.scores[key];
+                    const avgScore = calculateAverageScore(scores);
+                    const [profilId, subIndex] = key.split('_');
+                    const profil = profilLulusan.find(p => p.id === profilId);
+                    
+                    if (profil) {
+                        if (avgScore >= 3) { // Baik atau Sangat Baik
+                            aspectsBaik.push({
+                                name: profil.subRubrik[subIndex],
+                                score: avgScore.toFixed(1)
+                            });
+                        } else if (avgScore > 0) { // Cukup atau Kurang
+                            aspectsKurang.push({
+                                name: profil.subRubrik[subIndex],
+                                score: avgScore.toFixed(1)
+                            });
+                        }
+                    }
+                });
+
+                // Hitung rata-rata keseluruhan
+                const allScores = Object.values(studentData.scores).flat();
+                const overallAvg = calculateAverageScore(allScores);
+                let catatan = '';
+                if (overallAvg >= 3.5) {
+                    catatan = 'Pencapaian sangat baik, pertahankan prestasi';
+                } else if (overallAvg >= 3) {
+                    catatan = 'Pencapaian baik, tingkatkan aspek yang kurang';
+                } else if (overallAvg >= 2) {
+                    catatan = 'Perlu bimbingan lebih intensif';
+                } else {
+                    catatan = 'Memerlukan perhatian khusus dan pendampingan';
+                }
+
+                html += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="border border-gray-300 p-3">${studentIndex}</td>
+                        <td class="border border-gray-300 p-3 font-medium">${studentName}</td>
+                        <td class="border border-gray-300 p-3">
+                            <ul class="text-sm space-y-1">
+                                ${aspectsBaik.map(aspect => `<li class="text-green-600">• ${aspect.name}</li>`).join('')}
+                                ${aspectsBaik.length === 0 ? '<li class="text-gray-500">Belum ada aspek yang menonjol</li>' : ''}
+                            </ul>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            ${aspectsBaik.map(aspect => `<div class="text-green-600 font-medium">${aspect.score}</div>`).join('')}
+                        </td>
+                        <td class="border border-gray-300 p-3">
+                            <ul class="text-sm space-y-1">
+                                ${aspectsKurang.map(aspect => `<li class="text-orange-600">• ${aspect.name}</li>`).join('')}
+                                ${aspectsKurang.length === 0 ? '<li class="text-gray-500">Semua aspek sudah baik</li>' : ''}
+                            </ul>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            ${aspectsKurang.map(aspect => `<div class="text-orange-600 font-medium">${aspect.score}</div>`).join('')}
+                        </td>
+                        <td class="border border-gray-300 p-3 text-sm">
+                            <div class="font-medium mb-1">Rata-rata: ${overallAvg.toFixed(1)}</div>
+                            <div class="text-gray-600">${catatan}</div>
+                        </td>
+                    </tr>
+                `;
+                studentIndex++;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function calculateAverageScore(scores) {
+            if (!scores || scores.length === 0) return 0;
+            
+            const scoreMap = {
+                'Sangat Baik': 4,
+                'Baik': 3,
+                'Cukup': 2,
+                'Kurang': 1
+            };
+
+            const total = scores.reduce((sum, score) => sum + (scoreMap[score] || 0), 0);
+            return total / scores.length;
+        }
+
+        function getScoreColor(score) {
+            switch(score) {
+                case 'Sangat Baik': return 'bg-green-100 text-green-800';
+                case 'Baik': return 'bg-blue-100 text-blue-800';
+                case 'Cukup': return 'bg-yellow-100 text-yellow-800';
+                case 'Kurang': return 'bg-red-100 text-red-800';
+                default: return '';
+            }
+        }
+
+        function printData() {
+            const tanggal = document.getElementById('rekapTanggal').value;
+            const jenisRekap = document.getElementById('jenisRekap').value;
+            const rekapContent = document.getElementById('rekapContent').innerHTML;
+            
+            if (!tanggal || rekapContent.includes('Pilih tanggal')) {
+                alert('Pilih tanggal dan tampilkan data terlebih dahulu!');
+                return;
+            }
+
+            // Buat window baru untuk print
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Rekap Penilaian Kokurikuler - SDN 5 Ampenan</title>
+                    <style>
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            margin: 20px; 
+                            color: #333;
+                        }
+                        .header { 
+                            text-align: center; 
+                            margin-bottom: 30px; 
+                            border-bottom: 2px solid #333;
+                            padding-bottom: 20px;
+                        }
+                        .header h1 { 
+                            margin: 0; 
+                            font-size: 24px; 
+                            color: #2563eb;
+                        }
+                        .header h2 { 
+                            margin: 5px 0; 
+                            font-size: 18px; 
+                            color: #666;
+                        }
+                        .header p { 
+                            margin: 5px 0; 
+                            color: #666;
+                        }
+                        table { 
+                            width: 100%; 
+                            border-collapse: collapse; 
+                            margin: 20px 0;
+                        }
+                        th, td { 
+                            border: 1px solid #333; 
+                            padding: 8px; 
+                            text-align: left;
+                            font-size: 12px;
+                        }
+                        th { 
+                            background-color: #f5f5f5; 
+                            font-weight: bold;
+                        }
+                        .text-center { text-align: center; }
+                        .text-green-600 { color: #059669; }
+                        .text-orange-600 { color: #ea580c; }
+                        .text-blue-600 { color: #2563eb; }
+                        .text-red-600 { color: #dc2626; }
+                        .text-gray-500 { color: #6b7280; }
+                        .font-medium { font-weight: 500; }
+                        .bg-green-100 { background-color: #dcfce7; }
+                        .bg-blue-100 { background-color: #dbeafe; }
+                        .bg-yellow-100 { background-color: #fef3c7; }
+                        .bg-red-100 { background-color: #fee2e2; }
+                        .text-green-800 { color: #166534; }
+                        .text-blue-800 { color: #1e40af; }
+                        .text-yellow-800 { color: #92400e; }
+                        .text-red-800 { color: #991b1b; }
+                        ul { margin: 0; padding-left: 15px; }
+                        li { margin: 2px 0; }
+                        @media print {
+                            body { margin: 0; }
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>Rekap Penilaian Kokurikuler</h1>
+                        <h2>SDN 5 Ampenan</h2>
+                        <p>Tahun Pelajaran: ${document.getElementById('currentYear').textContent}</p>
+                        <p>Tanggal: ${tanggal} | Jenis: ${jenisRekap === 'harian' ? 'Rekap Harian' : 'Rekap Semester'}</p>
+                        <p>Dicetak pada: ${new Date().toLocaleDateString('id-ID', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                        })}</p>
+                    </div>
+                    ${rekapContent}
+                    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                        <div style="text-align: center;">
+                            <p>Mengetahui,</p>
+                            <p>Kepala Sekolah</p>
+                            <br><br><br>
+                            <p><u>${staffData.namaKepsek || '(_____________________)'}</u></p>
+                            <p>NIP. ${staffData.nipKepsek || '___________________'}</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <p>Ampenan, ${new Date().toLocaleDateString('id-ID')}</p>
+                            <p>Guru Kelas</p>
+                            <br><br><br>
+                            <p><u>${staffData.namaGuru || '(_____________________)'}</u></p>
+                            <p>NIP. ${staffData.nipGuru || '___________________'}</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            
+            // Auto print setelah loading
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        }
+
+        function exportExcel() {
+            const tanggal = document.getElementById('rekapTanggal').value;
+            const data = assessmentData[tanggal];
+            
+            if (!data) {
+                alert('Tidak ada data untuk diekspor!');
+                return;
+            }
+
+            const ws = XLSX.utils.json_to_sheet(data.students.map((student, index) => ({
+                'No': index + 1,
+                'Nama': student.name,
+                ...student.scores
+            })));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Penilaian');
+            
+            XLSX.writeFile(wb, `penilaian-${tanggal}.xlsx`);
+            alert('Excel berhasil diunduh!');
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            
+            // Update tab buttons
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.className = 'bg-gray-100 text-gray-700 px-6 py-4 rounded-t-lg font-medium whitespace-nowrap hover:bg-gray-200';
+            });
+            
+            document.getElementById(`tab-${tabName}`).className = 'tab-active text-white px-6 py-4 rounded-t-lg font-medium whitespace-nowrap';
+            
+            // Load specific tab content
+            if (tabName === 'diagram') {
+                loadDiagrams();
+            }
+        }
+
+        function loadDiagrams() {
+            // Chart untuk rata-rata pencapaian per profil
+            const ctx1 = document.getElementById('chartProfil').getContext('2d');
+            new Chart(ctx1, {
+                type: 'radar',
+                data: {
+                    labels: selectedProfil.map(id => {
+                        const profil = profilLulusan.find(p => p.id === id);
+                        return profil ? profil.name.substring(0, 15) + '...' : id;
+                    }),
+                    datasets: [{
+                        label: 'Rata-rata Pencapaian',
+                        data: selectedProfil.map(() => Math.random() * 4 + 1), // Simulasi data
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        pointBackgroundColor: 'rgb(59, 130, 246)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 4
+                        }
+                    }
+                }
+            });
+
+            // Chart distribusi nilai
+            const ctx2 = document.getElementById('chartDistribusi').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sangat Baik', 'Baik', 'Cukup', 'Kurang'],
+                    datasets: [{
+                        data: [30, 40, 20, 10], // Simulasi data
+                        backgroundColor: [
+                            'rgb(34, 197, 94)',
+                            'rgb(59, 130, 246)',
+                            'rgb(251, 191, 36)',
+                            'rgb(239, 68, 68)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Chart tren bulanan
+            const ctx3 = document.getElementById('chartTren').getContext('2d');
+            new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [{
+                        label: 'Rata-rata Pencapaian',
+                        data: [2.5, 2.8, 3.1, 3.0, 3.3, 3.5], // Simulasi data
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadSavedData() {
+            // Load rubrik data
+            const savedRubrik = localStorage.getItem('rubrikData');
+            if (savedRubrik) {
+                rubrikData = JSON.parse(savedRubrik);
+                selectedProfil = rubrikData.selectedProfil || [];
+                
+                // Set kelas jika tersimpan
+                if (rubrikData.kelas) {
+                    currentGrade = rubrikData.kelas;
+                    document.getElementById('gradeSelect').value = currentGrade;
+                    profilLulusan = getProfilLulusan(currentGrade);
+                }
+                
+                // Jika ada data profil tersimpan, gunakan itu (untuk mempertahankan customisasi)
+                if (rubrikData.profilData && rubrikData.profilData.length > 0) {
+                    // Merge dengan data default untuk kelas saat ini
+                    rubrikData.profilData.forEach(savedProfil => {
+                        const currentProfil = profilLulusan.find(p => p.id === savedProfil.id);
+                        if (currentProfil) {
+                            // Pertahankan sub rubrik yang sudah dikustomisasi
+                            currentProfil.subRubrik = savedProfil.subRubrik || currentProfil.subRubrik;
+                            currentProfil.kriteria = savedProfil.kriteria || currentProfil.kriteria;
+                        }
+                    });
+                }
+                
+                // Update checkboxes
+                selectedProfil.forEach(profilId => {
+                    const checkbox = document.querySelector(`input[value="${profilId}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+                
+                renderSubRubrik();
+                renderPenilaianTable();
+            }
+
+            // Load staff data
+            const savedStaff = localStorage.getItem('staffData');
+            if (savedStaff) {
+                staffData = JSON.parse(savedStaff);
+                document.getElementById('namaKepsek').value = staffData.namaKepsek || '';
+                document.getElementById('nipKepsek').value = staffData.nipKepsek || '';
+                document.getElementById('namaGuru').value = staffData.namaGuru || '';
+                document.getElementById('nipGuru').value = staffData.nipGuru || '';
+                
+                // Update display in Rekap Data tab
+                updateStaffDisplay();
+            }
+
+            // Load assessment data
+            const savedAssessment = localStorage.getItem('assessmentData');
+            if (savedAssessment) {
+                assessmentData = JSON.parse(savedAssessment);
+            }
+
+            // Load students
+            const savedStudents = localStorage.getItem('students');
+            if (savedStudents) {
+                students = JSON.parse(savedStudents);
+                renderStudentRows();
+            }
+        }
+
+        // Update year display
+        document.getElementById('yearSelect').addEventListener('change', function() {
+            document.getElementById('currentYear').textContent = this.value;
+        });
+
+        // Auto-save staff data when typing
+        function setupStaffAutoSave() {
+            const staffInputs = ['namaKepsek', 'nipKepsek', 'namaGuru', 'nipGuru'];
+            staffInputs.forEach(inputId => {
+                const input = document.getElementById(inputId);
+                if (input) {
+                    input.addEventListener('input', function() {
+                        staffData[inputId] = this.value;
+                        localStorage.setItem('staffData', JSON.stringify(staffData));
+                    });
+                }
+            });
+        }
+
+        // Initialize auto-save after DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(setupStaffAutoSave, 100); // Small delay to ensure elements exist
+        });
+
+        // Staff editing functions for Rekap Data tab
+        function toggleEditStaff(type) {
+            const displayDiv = document.getElementById(`display${type === 'kepsek' ? 'Kepsek' : 'Guru'}`);
+            const editDiv = document.getElementById(`edit${type === 'kepsek' ? 'Kepsek' : 'Guru'}`);
+            const editBtn = document.getElementById(`editBtn${type === 'kepsek' ? 'Kepsek' : 'Guru'}`);
+            
+            if (editDiv.classList.contains('hidden')) {
+                // Show edit mode
+                displayDiv.classList.add('hidden');
+                editDiv.classList.remove('hidden');
+                editBtn.textContent = '👁️ Lihat';
+                
+                // Fill current values
+                if (type === 'kepsek') {
+                    document.getElementById('editNamaKepsek').value = staffData.namaKepsek || '';
+                    document.getElementById('editNipKepsek').value = staffData.nipKepsek || '';
+                } else {
+                    document.getElementById('editNamaGuru').value = staffData.namaGuru || '';
+                    document.getElementById('editNipGuru').value = staffData.nipGuru || '';
+                }
+            } else {
+                // Show display mode
+                displayDiv.classList.remove('hidden');
+                editDiv.classList.add('hidden');
+                editBtn.textContent = '✏️ Edit';
+            }
+        }
+
+        function saveStaffEdit(type) {
+            if (type === 'kepsek') {
+                staffData.namaKepsek = document.getElementById('editNamaKepsek').value;
+                staffData.nipKepsek = document.getElementById('editNipKepsek').value;
+                
+                // Update main form inputs
+                document.getElementById('namaKepsek').value = staffData.namaKepsek;
+                document.getElementById('nipKepsek').value = staffData.nipKepsek;
+            } else {
+                staffData.namaGuru = document.getElementById('editNamaGuru').value;
+                staffData.nipGuru = document.getElementById('editNipGuru').value;
+                
+                // Update main form inputs
+                document.getElementById('namaGuru').value = staffData.namaGuru;
+                document.getElementById('nipGuru').value = staffData.nipGuru;
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('staffData', JSON.stringify(staffData));
+            
+            // Update display
+            updateStaffDisplay();
+            
+            // Hide edit mode
+            toggleEditStaff(type);
+            
+            alert('Data berhasil disimpan!');
+        }
+
+        function cancelStaffEdit(type) {
+            toggleEditStaff(type);
+        }
+
+        function updateStaffDisplay() {
+            document.getElementById('displayNamaKepsek').textContent = staffData.namaKepsek || '-';
+            document.getElementById('displayNipKepsek').textContent = staffData.nipKepsek || '-';
+            document.getElementById('displayNamaGuru').textContent = staffData.namaGuru || '-';
+            document.getElementById('displayNipGuru').textContent = staffData.nipGuru || '-';
+        }
+
+        // Import Data Functions
+        function showImportModal() {
+            document.getElementById('importModal').classList.remove('hidden');
+            document.getElementById('previewSection').classList.add('hidden');
+            document.getElementById('manualInput').value = '';
+            document.getElementById('fileInput').value = '';
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.add('hidden');
+            pendingImportData = [];
+        }
+
+        function downloadTemplate() {
+            const templateData = [
+                ['No', 'Nama Siswa', 'NISN'],
+                [1, 'Ahmad Rizki Pratama', '1234567890'],
+                [2, 'Siti Nurhaliza', '1234567891'],
+                [3, 'Budi Santoso', '1234567892'],
+                [4, 'Dewi Sartika', '1234567893'],
+                [5, 'Muhammad Fajar', '1234567894'],
+                [6, 'Aisyah Putri', '1234567895']
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(templateData);
+            
+            // Set column widths
+            ws['!cols'] = [
+                { width: 5 },   // No
+                { width: 25 },  // Nama Siswa
+                { width: 15 }   // NISN
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template Data Siswa');
+            
+            XLSX.writeFile(wb, 'Template_Data_Siswa.xlsx');
+            alert('Template Excel berhasil diunduh! Silakan isi data siswa sesuai format yang tersedia.');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    processExcelData(jsonData);
+                } catch (error) {
+                    alert('Error membaca file Excel: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processExcelData(data) {
+            if (data.length < 2) {
+                alert('File Excel harus memiliki minimal 2 baris (header + data)');
+                return;
+            }
+
+            const headers = data[0].map(h => h.toString().toLowerCase());
+            let nameColumnIndex = -1;
+            
+            // Cari kolom nama
+            const nameVariations = ['nama', 'nama siswa', 'name', 'student name'];
+            for (let i = 0; i < headers.length; i++) {
+                if (nameVariations.includes(headers[i])) {
+                    nameColumnIndex = i;
+                    break;
+                }
+            }
+
+            if (nameColumnIndex === -1) {
+                alert('Kolom "Nama" atau "Nama Siswa" tidak ditemukan dalam file Excel!');
+                return;
+            }
+
+            // Extract nama siswa
+            const extractedNames = [];
+            for (let i = 1; i < data.length; i++) {
+                const row = data[i];
+                if (row[nameColumnIndex] && row[nameColumnIndex].toString().trim()) {
+                    const name = row[nameColumnIndex].toString().trim();
+                    if (name && !extractedNames.includes(name)) {
+                        extractedNames.push(name);
+                    }
+                }
+            }
+
+            if (extractedNames.length === 0) {
+                alert('Tidak ada nama siswa yang valid ditemukan dalam file!');
+                return;
+            }
+
+            pendingImportData = extractedNames;
+            showPreview(extractedNames, 'Excel');
+        }
+
+        function importManualData() {
+            const manualText = document.getElementById('manualInput').value.trim();
+            if (!manualText) {
+                alert('Masukkan nama siswa terlebih dahulu!');
+                return;
+            }
+
+            const names = manualText.split('\n')
+                .map(name => name.trim())
+                .filter(name => name.length > 0)
+                .filter((name, index, arr) => arr.indexOf(name) === index); // Remove duplicates
+
+            if (names.length === 0) {
+                alert('Tidak ada nama siswa yang valid!');
+                return;
+            }
+
+            pendingImportData = names;
+            showPreview(names, 'Manual');
+        }
+
+        function showPreview(names, source) {
+            const previewSection = document.getElementById('previewSection');
+            const previewContent = document.getElementById('previewContent');
+            
+            // Filter nama yang belum ada
+            const existingNames = students.map(s => s.name);
+            const newNames = names.filter(name => !existingNames.includes(name));
+            const duplicateNames = names.filter(name => existingNames.includes(name));
+
+            let html = `
+                <div class="mb-3">
+                    <p class="text-sm text-gray-600">Sumber: ${source}</p>
+                    <p class="text-sm text-green-600">✅ ${newNames.length} nama baru akan ditambahkan</p>
+                    ${duplicateNames.length > 0 ? `<p class="text-sm text-yellow-600">⚠️ ${duplicateNames.length} nama sudah ada (akan diabaikan)</p>` : ''}
+                </div>
+            `;
+
+            if (newNames.length > 0) {
+                html += '<div class="mb-3"><strong class="text-green-700">Nama Baru:</strong><ul class="text-sm mt-1 space-y-1">';
+                newNames.forEach((name, index) => {
+                    html += `<li class="text-green-600">• ${name}</li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            if (duplicateNames.length > 0) {
+                html += '<div><strong class="text-yellow-700">Nama yang Sudah Ada:</strong><ul class="text-sm mt-1 space-y-1">';
+                duplicateNames.forEach((name, index) => {
+                    html += `<li class="text-yellow-600">• ${name}</li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            previewContent.innerHTML = html;
+            previewSection.classList.remove('hidden');
+        }
+
+        function confirmImport() {
+            if (pendingImportData.length === 0) {
+                alert('Tidak ada data untuk diimport!');
+                return;
+            }
+
+            const existingNames = students.map(s => s.name);
+            const newNames = pendingImportData.filter(name => !existingNames.includes(name));
+            
+            // Tambahkan siswa baru
+            newNames.forEach(name => {
+                students.push({
+                    name: name,
+                    scores: {}
+                });
+            });
+
+            // Save to localStorage
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            // Update tampilan
+            renderStudentRows();
+            
+            // Close modal
+            closeImportModal();
+            
+            alert(`Berhasil menambahkan ${newNames.length} siswa baru!`);
+        }
+
+        function cancelImport() {
+            document.getElementById('previewSection').classList.add('hidden');
+            pendingImportData = [];
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a645a24448fd2b',t:'MTc1NDM5NjY3Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
